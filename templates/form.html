@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Modifier' if edition else 'Ajouter' }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ 'Modifier un étudiant' if edition else 'Ajouter un étudiant' }}</h1>
+</div>
+
+<form class="card form" method="post" novalidate>
+  <label>Numéro
+    <input name="numero" value="{{ e.numero }}" required {% if edition %}readonly{% endif %} placeholder="Exemple : ET011">
+    <small>{{ 'Le numéro identifie l\'étudiant et ne peut pas être modifié.' if edition else 'Identifiant unique de l\'étudiant.' }}</small>
+  </label>
+  <div class="row2">
+    <label>Nom
+      <input name="nom" value="{{ e.nom }}" required autocomplete="off">
+    </label>
+    <label>Prénom
+      <input name="prenom" value="{{ e.prenom }}" required autocomplete="off">
+    </label>
+  </div>
+  <label>Email
+    <input type="email" name="email" value="{{ e.email }}" required placeholder="prenom.nom@exemple.tn" autocomplete="off">
+  </label>
+  <div class="row2">
+    <label>Filière
+      <input name="filiere" value="{{ e.filiere }}" list="filieres" required autocomplete="off" placeholder="Choisir ou saisir">
+      <datalist id="filieres">{% for f in filieres %}<option value="{{ f }}">{% endfor %}</datalist>
+    </label>
+    <label>Niveau d'études
+      <select name="niveau" required>
+        <option value="">Choisir…</option>
+        {% for n in niveaux %}<option value="{{ n }}" {% if n == e.niveau %}selected{% endif %}>{{ n }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="actions">
+    <button class="btn" type="submit">{{ 'Enregistrer les modifications' if edition else 'Ajouter l\'étudiant' }}</button>
+    <a class="btn ghost" href="{{ url_for('index') }}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Statistiques{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Statistiques</h1>
+</div>
+
+{% if total == 0 %}
+<div class="empty">
+  <h2>Pas encore de statistiques</h2>
+  <p>Les chiffres apparaîtront dès que des étudiants seront enregistrés.</p>
+  <a class="btn" href="{{ url_for('ajouter') }}">Ajouter un étudiant</a>
+</div>
+{% else %}
+<section class="total">
+  <span class="total-n">{{ total }}</span>
+  <span class="total-l">étudiant{{ 's' if total > 1 }} au total</span>
+</section>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Répartition par filière</h2>
+    <ul class="bars">
+      {% for r in par_filiere %}
+      <li>
+        <span class="bar-label">{{ r.label }}</span>
+        <span class="bar-track"><span class="bar-fill" style="width: {{ (r.n / par_filiere[0].n * 100)|round(1) }}%"></span></span>
+        <span class="bar-n">{{ r.n }} <small>({{ (r.n / total * 100)|round|int }} %)</small></span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Répartition par niveau</h2>
+    {% set maxn = (par_niveau|map(attribute='n')|max) or 1 %}
+    <ul class="bars">
+      {% for r in par_niveau %}
+      <li>
+        <span class="bar-label">{{ r.label }}</span>
+        <span class="bar-track"><span class="bar-fill alt" style="width: {{ (r.n / maxn * 100)|round(1) }}%"></span></span>
+        <span class="bar-n">{{ r.n }} <small>({{ (r.n / total * 100)|round|int }} %)</small></span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

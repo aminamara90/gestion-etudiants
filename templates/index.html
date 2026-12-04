@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Liste{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Liste des étudiants</h1>
+    <p class="muted">
+      {% if filtre_actif %}{{ etudiants|length }} résultat{{ 's' if etudiants|length > 1 }} sur {{ total }} étudiant{{ 's' if total > 1 }}
+      {% else %}{{ total }} étudiant{{ 's' if total > 1 }} enregistré{{ 's' if total > 1 }}{% endif %}
+    </p>
+  </div>
+  <div class="actions">
+    <a class="btn ghost" href="{{ url_for('export_csv') }}">Exporter en CSV</a>
+    <a class="btn" href="{{ url_for('ajouter') }}">Ajouter un étudiant</a>
+  </div>
+</div>
+
+<form class="filters" method="get" action="{{ url_for('index') }}">
+  <label class="grow">Recherche
+    <input type="search" name="q" value="{{ q }}" placeholder="Nom, prénom, numéro ou email">
+  </label>
+  <label>Filière
+    <select name="filiere">
+      <option value="">Toutes</option>
+      {% for f in filieres %}<option value="{{ f }}" {% if f == filiere %}selected{% endif %}>{{ f }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Niveau
+    <select name="niveau">
+      <option value="">Tous</option>
+      {% for n in niveaux %}<option value="{{ n }}" {% if n == niveau %}selected{% endif %}>{{ n }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="filter-btns">
+    <button class="btn" type="submit">Filtrer</button>
+    {% if filtre_actif %}<a class="btn ghost" href="{{ url_for('index') }}">Réinitialiser</a>{% endif %}
+  </div>
+</form>
+
+{% if etudiants %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Numéro</th><th>Nom</th><th>Prénom</th><th>Email</th><th>Filière</th><th>Niveau</th><th class="right">Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for e in etudiants %}
+      <tr>
+        <td data-label="Numéro"><strong>{{ e.numero }}</strong></td>
+        <td data-label="Nom">{{ e.nom }}</td>
+        <td data-label="Prénom">{{ e.prenom }}</td>
+        <td data-label="Email">{{ e.email }}</td>
+        <td data-label="Filière">{{ e.filiere }}</td>
+        <td data-label="Niveau">{{ e.niveau }}</td>
+        <td class="right row-actions">
+          <a class="link" href="{{ url_for('modifier', numero=e.numero) }}">Modifier</a>
+          <form method="post" action="{{ url_for('supprimer', numero=e.numero) }}"
+                onsubmit="return confirm('Supprimer {{ e.prenom }} {{ e.nom }} ?');">
+            <button class="link danger" type="submit">Supprimer</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% elif filtre_actif %}
+<div class="empty">
+  <h2>Aucun étudiant ne correspond</h2>
+  <p>Modifiez la recherche ou réinitialisez les filtres.</p>
+  <a class="btn ghost" href="{{ url_for('index') }}">Réinitialiser</a>
+</div>
+{% else %}
+<div class="empty">
+  <h2>Aucun étudiant pour le moment</h2>
+  <p>Ajoutez le premier étudiant, ou chargez quelques données fictives pour tester l'application.</p>
+  <div class="actions center">
+    <a class="btn" href="{{ url_for('ajouter') }}">Ajouter un étudiant</a>
+    <form method="post" action="{{ url_for('demo') }}"><button class="btn ghost" type="submit">Charger des données fictives</button></form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
